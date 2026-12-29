@@ -36,6 +36,7 @@ static void request_model_frame(BongoCatApp *app) {
 static void apply_model_aspect(BongoCatApp *app,
     const BongoCatLive2DRenderOptions *options) {
     if (!app || !app->window) return;
+    bongo_cat_app_cancel_hover(app);
     int reference_width = options && options->mver_projection
         ? options->reference_width : 612;
     int reference_height = options && options->mver_projection

@@ -88,13 +88,11 @@ void bongo_cat_app_shortcuts(BongoCatApp *app, const BongoCatInputEvent *event) 
     } else if (bongo_cat_shortcut_matches(&app->shortcut_state, event, shortcuts->mirror)) {
         app->config.model.mirror = !app->config.model.mirror;
         app->model_pointer_anchor_ready = false;
+        bongo_cat_window_mark_hit_dirty(app);
         app->dirty = true;
         bongo_cat_preferences_invalidate(app->preferences);
     } else if (bongo_cat_shortcut_matches(&app->shortcut_state, event, shortcuts->pass_through)) {
-        app->config.window.pass_through = !app->config.window.pass_through;
-        bongo_cat_window_mark_hit_dirty(app);
-        bongo_cat_window_sync_click_through(app);
-        bongo_cat_preferences_invalidate(app->preferences);
+        bongo_cat_window_toggle_pass_through(app);
     } else if (bongo_cat_shortcut_matches(&app->shortcut_state, event,
         shortcuts->always_on_top)) {
         app->config.window.always_on_top = !app->config.window.always_on_top;
@@ -132,11 +130,17 @@ bool bongo_cat_app_shortcuts_self_test(BongoCatApp *app) {
     test_key(app, BONGO_CAT_INPUT_KEY_DOWN, "ControlLeft");
     test_press(app, "KeyB");
     test_press(app, "KeyM");
+    BongoCatHoverMode mode = app->config.window.hover_mode;
+    app->config.window.hover_mode = BONGO_CAT_HOVER_MOVE;
     test_press(app, "KeyP");
+    bool locked = !app->config.window.pass_through;
+    app->config.window.hover_mode = BONGO_CAT_HOVER_OFF;
+    test_press(app, "KeyP");
+    app->config.window.hover_mode = mode;
     test_press(app, "KeyT");
     test_press(app, "Comma");
     test_key(app, BONGO_CAT_INPUT_KEY_UP, "ControlLeft");
-    bool result = !app->config.window.visible && app->config.model.mirror &&
+    bool result = locked && !app->config.window.visible && app->config.model.mirror &&
         !app->model_pointer_anchor_ready &&
         app->config.window.pass_through && app->config.window.always_on_top &&
         bongo_cat_preferences_visible(app->preferences);

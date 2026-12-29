@@ -33,13 +33,14 @@ int bongo_cat_window_wait_timeout(const BongoCatApp *app, uint64_t now) {
         frame_deadline, now) : 250;
     if (bongo_cat_preferences_needs_frame(app->preferences) && wait_ms > 4)
         wait_ms = 4;
-    if (app->wheel_animation_active && wait_ms > 8) wait_ms = 8;
+    if ((app->wheel_animation_active || app->hover.fade_start_ns) && wait_ms > 8) wait_ms = 8;
     if (app->config.window.visible && !app->window_minimized &&
-        app->click_through_applied && wait_ms > 16) wait_ms = 16;
+        (app->click_through_applied || app->click_through_forced_applied) && wait_ms > 16)
+        wait_ms = 16;
     bool pending_hit = app->config.window.visible && !app->window_minimized &&
         app->pointer_hit_dirty &&
-        app->pointer_hit_deadline_ns && !app->config.window.pass_through &&
-        !app->hover_hidden && !app->left_mouse_down && !app->right_mouse_down;
+        app->pointer_hit_deadline_ns && !bongo_cat_window_forced_click_through(app) &&
+        !app->left_mouse_down && !app->right_mouse_down;
     if (!pending_hit) return wait_ms;
     int hit_wait = remaining_ms(app->pointer_hit_deadline_ns, now);
     return hit_wait < wait_ms ? hit_wait : wait_ms;

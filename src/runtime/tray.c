@@ -21,7 +21,7 @@ struct BongoCatTray {
     BongoCatImage icon;
     BongoCatModalFrame modal_frame;
     bool state_valid;
-    bool last_visible, last_pass_through, last_always_on_top;
+    bool last_visible, last_pass_through, last_pass_locked, last_always_on_top;
     BongoCatLanguage last_language;
 };
 
@@ -37,11 +37,8 @@ static void on_visible(void *userdata, SDL_TrayEntry *entry) {
 static void on_pass_through(void *userdata, SDL_TrayEntry *entry) {
     (void)entry;
     BongoCatTray *tray = userdata;
-    tray->app->config.window.pass_through = !tray->app->config.window.pass_through;
-    bongo_cat_window_mark_hit_dirty(tray->app);
-    bongo_cat_window_sync_click_through(tray->app);
+    bongo_cat_window_toggle_pass_through(tray->app);
     bongo_cat_tray_sync(tray);
-    bongo_cat_preferences_invalidate(tray->app->preferences);
 }
 
 static void on_always_on_top(void *userdata, SDL_TrayEntry *entry) {
@@ -135,17 +132,21 @@ BongoCatTray *bongo_cat_tray_create(BongoCatApp *app, BongoCatError *error) {
 void bongo_cat_tray_sync(BongoCatTray *tray) {
     if (!tray) return;
     BongoCatApp *app = tray->app;
+    bool locked = app->config.window.hover_mode == BONGO_CAT_HOVER_MOVE;
+    bool pass = bongo_cat_window_pass_through(&app->config.window);
     if (tray->state_valid && tray->last_visible == app->config.window.visible &&
-        tray->last_pass_through == app->config.window.pass_through &&
+        tray->last_pass_through == pass && tray->last_pass_locked == locked &&
         tray->last_always_on_top == app->config.window.always_on_top &&
         tray->last_language == app->config.app.language) return;
     tray->state_valid = true;
     tray->last_visible = app->config.window.visible;
-    tray->last_pass_through = app->config.window.pass_through;
+    tray->last_pass_through = pass;
+    tray->last_pass_locked = locked;
     tray->last_always_on_top = app->config.window.always_on_top;
     tray->last_language = app->config.app.language;
     SDL_SetTrayEntryChecked(tray->visible, tray->app->config.window.visible);
-    SDL_SetTrayEntryChecked(tray->pass_through, tray->app->config.window.pass_through);
+    SDL_SetTrayEntryChecked(tray->pass_through, pass);
+    SDL_SetTrayEntryEnabled(tray->pass_through, !locked);
     SDL_SetTrayEntryChecked(tray->always_on_top, tray->app->config.window.always_on_top);
     // The checkbox already communicates visibility; keep the action name
     // stable so users do not have to reinterpret the menu after each click.
@@ -160,6 +161,21 @@ void bongo_cat_tray_sync(BongoCatTray *tray) {
     SDL_SetTrayEntryLabel(tray->exit, bongo_cat_i18n_get(tray->app->i18n,
         "composables.useAppMenu.labels.quitApp", "Exit"));
     SDL_UpdateTrays();
+}
+
+bool bongo_cat_tray_hover_self_test(BongoCatTray *tray) {
+    if (!tray || !tray->pass_through) return false;
+    BongoCatWindowOptions *window = &tray->app->config.window;
+    BongoCatHoverMode mode = window->hover_mode;
+    bool pass = window->pass_through;
+    window->hover_mode = BONGO_CAT_HOVER_MOVE;
+    bongo_cat_tray_sync(tray);
+    on_pass_through(tray, tray->pass_through);
+    bool locked = !SDL_GetTrayEntryEnabled(tray->pass_through) &&
+        SDL_GetTrayEntryChecked(tray->pass_through) && window->pass_through == pass;
+    window->hover_mode = mode;
+    bongo_cat_tray_sync(tray);
+    return locked && SDL_GetTrayEntryChecked(tray->pass_through) == bongo_cat_window_pass_through(window);
 }
 
 bool bongo_cat_tray_self_test(BongoCatTray *tray) {

@@ -21,6 +21,8 @@ void bongo_cat_app_track_hover(BongoCatApp *app, double x, double y) {
     SDL_GetWindowSize(app->window, &width, &height);
     bool inside = x >= window_x && x <= window_x + width &&
         y >= window_y && y <= window_y + height;
+    if (!app->pointer_known || x != app->pointer_x || y != app->pointer_y)
+        app->hover.pending = true;
     app->pointer_known = true;
     app->pointer_x = x;
     app->pointer_y = y;
@@ -35,14 +37,6 @@ void bongo_cat_app_track_hover(BongoCatApp *app, double x, double y) {
         app->hover_hidden = false;
         bongo_cat_window_sync_click_through(app);
     }
-}
-
-void bongo_cat_app_update_hover(BongoCatApp *app, uint64_t now) {
-    if (!app->config.window.hide_on_hover || !app->hover_inside || app->hover_hidden ||
-        !app->hover_deadline_ns || now < app->hover_deadline_ns) return;
-    bongo_cat_platform_set_opacity(&app->platform, 0.0f);
-    app->hover_hidden = true;
-    bongo_cat_window_sync_click_through(app);
 }
 
 static bool reconcile_button(BongoCatApp *app, bool *current, bool pressed,

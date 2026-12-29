@@ -30,15 +30,25 @@ void test_config(void) {
     CHECK(value.window.width == 612 && value.window.height == 354);
     CHECK(value.window.visible && value.window.always_on_top);
     CHECK(!value.window.keep_in_screen);
+    CHECK(value.window.hover_mode == BONGO_CAT_HOVER_OFF);
+    CHECK(value.window.hover_position == BONGO_CAT_HOVER_LEFT_RIGHT);
+    CHECK(value.window.hover_transparency_percent == 100.0f);
+    CHECK(value.window.hover_flip && value.window.hover_auto_return);
     CHECK(value.model.mouse_centered);
 
     value.model.max_fps = 900;
     value.window.scale_percent = -2.0f;
     value.window.opacity_percent = 123.0f;
+    value.window.hover_mode = (BongoCatHoverMode)-1;
+    value.window.hover_position = (BongoCatHoverPosition)42;
+    value.window.hover_transparency_percent = -1.0f;
     bongo_cat_config_validate(&value);
     CHECK(value.model.max_fps == 240);
     CHECK(value.window.scale_percent == 10.0f);
     CHECK(value.window.opacity_percent == 100.0f);
+    CHECK(value.window.hover_mode == BONGO_CAT_HOVER_OFF);
+    CHECK(value.window.hover_position == BONGO_CAT_HOVER_LEFT_RIGHT);
+    CHECK(value.window.hover_transparency_percent == 0.0f);
 
     BongoCatConfig duplicates;
     bongo_cat_config_defaults(&duplicates);
@@ -66,6 +76,11 @@ void test_config(void) {
     value.model.mirror = true;
     value.model.mouse_centered = false;
     value.window.pass_through = true;
+    value.window.hover_mode = BONGO_CAT_HOVER_MOVE;
+    value.window.hover_position = BONGO_CAT_HOVER_DIAGONAL;
+    value.window.hover_transparency_percent = 37.5f;
+    value.window.hover_flip = false;
+    value.window.hover_auto_return = false;
     value.window.x = -321;
     value.window.opacity_percent = 75.0f;
     value.app.language = BONGO_CAT_LANG_ZH_CN;
@@ -85,6 +100,7 @@ void test_config(void) {
     CHECK(!contains_text(preferences, "\"behavior\""));
     CHECK(!contains_text(preferences, "\"taskbarVisible\""));
     CHECK(bongo_cat_session_save(session, &value, &error) == BONGO_CAT_OK);
+    CHECK(!contains_text(session, "\"hover"));
     CHECK(bongo_cat_path_is_file(preferences));
     CHECK(bongo_cat_path_is_file(session));
 
@@ -94,6 +110,10 @@ void test_config(void) {
     CHECK(loaded.model.max_fps == 30 && loaded.model.mirror);
     CHECK(!loaded.model.mouse_centered);
     CHECK(loaded.window.pass_through);
+    CHECK(loaded.window.hover_mode == BONGO_CAT_HOVER_MOVE);
+    CHECK(loaded.window.hover_position == BONGO_CAT_HOVER_DIAGONAL);
+    CHECK(loaded.window.hover_transparency_percent == 37.5f);
+    CHECK(!loaded.window.hover_flip && !loaded.window.hover_auto_return);
     CHECK(loaded.window.x == 0);
     CHECK(loaded.window.opacity_percent == 100.0f);
     CHECK(loaded.app.language == BONGO_CAT_LANG_ZH_CN);
@@ -112,18 +132,47 @@ void test_config(void) {
         CHECK(language_loaded.app.language == (BongoCatLanguage)language);
     }
 
+    write_text(preferences,
+        "{\"format\":\"bongo-cat/preferences\",\"version\":2,\"window\":{"
+        "\"passThrough\":false,\"hoverMode\":\"fade\",\"hoverPosition\":\"upDown\","
+        "\"hoverTransparencyPercent\":110,\"hoverFlip\":true,\"hoverAutoReturn\":false}}");
+    CHECK(bongo_cat_preferences_load(preferences, &loaded, &error) == BONGO_CAT_OK);
+    CHECK(!loaded.window.pass_through);
+    CHECK(loaded.window.hover_mode == BONGO_CAT_HOVER_FADE);
+    CHECK(loaded.window.hover_position == BONGO_CAT_HOVER_UP_DOWN);
+    CHECK(loaded.window.hover_transparency_percent == 100.0f);
+    CHECK(loaded.window.hover_flip && !loaded.window.hover_auto_return);
+
     CHECK(bongo_cat_session_load(session, &loaded, &error) == BONGO_CAT_OK);
     CHECK(loaded.window.x == -321);
     CHECK(loaded.window.opacity_percent == 75.0f);
+    CHECK(loaded.window.hover_mode == BONGO_CAT_HOVER_FADE);
+    CHECK(loaded.window.hover_position == BONGO_CAT_HOVER_UP_DOWN);
+    CHECK(loaded.window.hover_flip && !loaded.window.hover_auto_return);
     CHECK(strcmp(loaded.current_model, "keyboard") == 0);
     CHECK(loaded.current_mode == BONGO_CAT_MODE_GAMEPAD);
+
+    write_text(preferences,
+        "{\"format\":\"bongo-cat/preferences\",\"version\":2,\"window\":{"
+        "\"hoverMode\":\"unknown\",\"hoverPosition\":\"unknown\"}}");
+    CHECK(bongo_cat_preferences_load(preferences, &loaded, &error) == BONGO_CAT_OK);
+    CHECK(loaded.window.hover_mode == BONGO_CAT_HOVER_OFF);
+    CHECK(loaded.window.hover_position == BONGO_CAT_HOVER_LEFT_RIGHT);
 
     const char *legacy_switches = "bongo-cat-legacy-switches.json";
     write_text(legacy_switches,
         "{\"format\":\"bongo-cat/preferences\",\"version\":2,"
+        "\"window\":{\"passThrough\":true,\"hideOnHover\":true,\"hideOnHoverDelay\":1.5},"
         "\"model\":{\"maxFPS\":42,\"motionSound\":false,\"behavior\":false}}");
+    bongo_cat_config_defaults(&loaded);
     CHECK(bongo_cat_preferences_load(legacy_switches, &loaded, &error) == BONGO_CAT_OK);
     CHECK(loaded.model.max_fps == 42);
+    CHECK(loaded.window.pass_through && loaded.window.hide_on_hover);
+    CHECK(loaded.window.hide_delay_seconds == 1.5f);
+    CHECK(loaded.window.hover_mode == BONGO_CAT_HOVER_OFF);
+    CHECK(loaded.window.hover_position == BONGO_CAT_HOVER_LEFT_RIGHT);
+    CHECK(loaded.window.hover_transparency_percent == 100.0f);
+    CHECK(loaded.window.hover_flip && loaded.window.hover_auto_return);
     CHECK(bongo_cat_preferences_save(legacy_switches, &loaded, &error) == BONGO_CAT_OK);
     CHECK(!contains_text(legacy_switches, "\"motionSound\""));
     CHECK(!contains_text(legacy_switches, "\"behavior\""));

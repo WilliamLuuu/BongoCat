@@ -7,6 +7,7 @@
 #define BONGO_CAT_DEFAULT_MAX_FPS 60
 #define BONGO_CAT_DEFAULT_WINDOW_SCALE_PERCENT 100.0f
 #define BONGO_CAT_DEFAULT_WINDOW_OPACITY_PERCENT 100.0f
+#define BONGO_CAT_DEFAULT_HOVER_TRANSPARENCY_PERCENT 100.0f
 
 typedef enum BongoCatTheme { BONGO_CAT_THEME_AUTO, BONGO_CAT_THEME_LIGHT, BONGO_CAT_THEME_DARK } BongoCatTheme;
 typedef enum BongoCatLanguage {
@@ -27,6 +28,16 @@ typedef enum BongoCatModelMode {
     BONGO_CAT_MODE_KEYBOARD,
     BONGO_CAT_MODE_GAMEPAD
 } BongoCatModelMode;
+typedef enum BongoCatHoverMode {
+    BONGO_CAT_HOVER_OFF = 0,
+    BONGO_CAT_HOVER_FADE,
+    BONGO_CAT_HOVER_MOVE
+} BongoCatHoverMode;
+typedef enum BongoCatHoverPosition {
+    BONGO_CAT_HOVER_LEFT_RIGHT = 0,
+    BONGO_CAT_HOVER_UP_DOWN,
+    BONGO_CAT_HOVER_DIAGONAL
+} BongoCatHoverPosition;
 
 typedef struct BongoCatModelOptions {
     bool mirror;
@@ -43,6 +54,11 @@ typedef struct BongoCatWindowOptions {
     bool always_on_top;
     bool hide_on_hover;
     bool keep_in_screen;
+    bool hover_flip;
+    bool hover_auto_return;
+    BongoCatHoverMode hover_mode;
+    BongoCatHoverPosition hover_position;
+    float hover_transparency_percent;
     float scale_percent;
     float opacity_percent;
     float hide_delay_seconds;

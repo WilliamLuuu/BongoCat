@@ -24,7 +24,19 @@
           "opacity": "不透明度",
           "autoReleaseDelay": "自動リリースまでの時間",
           "hideOnHover": "ホバー時に非表示",
+          "hoverFade": "マウスを重ねるとフェードアウト",
+          "hoverMove": "マウスを重ねると移動",
+          "hoverPassLocked": "マウスを重ねて移動する設定が有効な間は、常にオンになります。",
+          "hoverTransparency": "重ねた時の透明度",
+          "hoverFlip": "移動時に左右反転",
+          "hoverAutoReturn": "マウスを離すと元の位置に戻る",
+          "hoverPosition": "移動方向",
           "maxFPS": "最大フレームレート"
+        },
+        "options": {
+          "hoverLeftRight": "左右",
+          "hoverUpDown": "上下",
+          "hoverDiagonal": "対角"
         },
         "hints": {
           "passThrough": "有効にすると、クリックはウィンドウに影響せず背後へ通過します。",

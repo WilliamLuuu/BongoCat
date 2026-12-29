@@ -32,9 +32,27 @@ bool bongo_cat_window_visible_at_pointer(BongoCatApp *app, float x, float y) {
     return pixel[3] > 8;
 }
 
+bool bongo_cat_window_pass_through(const BongoCatWindowOptions *window) {
+    return window->pass_through || window->hover_mode == BONGO_CAT_HOVER_MOVE;
+}
+
+bool bongo_cat_window_forced_click_through(const BongoCatApp *app) {
+    return bongo_cat_window_pass_through(&app->config.window) || app->hover_hidden ||
+        (app->hover_fading && bongo_cat_platform_get_opacity(&app->platform) == 0.0f);
+}
+
+void bongo_cat_window_toggle_pass_through(BongoCatApp *app) {
+    BongoCatWindowOptions *window = &app->config.window;
+    if (window->hover_mode == BONGO_CAT_HOVER_MOVE) return;
+    window->pass_through = !window->pass_through;
+    bongo_cat_window_mark_hit_dirty(app);
+    bongo_cat_window_sync_click_through(app);
+    bongo_cat_preferences_invalidate(app->preferences);
+}
+
 void bongo_cat_window_capture_pointer_hit(BongoCatApp *app) {
     if (!app || !app->window || !app->pointer_known ||
-        app->config.window.pass_through || app->hover_hidden ||
+        bongo_cat_window_forced_click_through(app) ||
         app->left_mouse_down || app->right_mouse_down) return;
     float local_x, local_y;
     bool inside = bongo_cat_platform_pointer_local(&app->platform,
@@ -47,12 +65,21 @@ void bongo_cat_window_capture_pointer_hit(BongoCatApp *app) {
 
 void bongo_cat_window_mark_hit_dirty(BongoCatApp *app) {
     if (!app) return;
+    if (app->config.window.hover_mode == BONGO_CAT_HOVER_FADE) {
+        app->hover.pending = true;
+        app->hover_frame_ready = false;
+        app->dirty = true;
+    }
     app->pointer_hit_dirty = true;
     app->pointer_hit_deadline_ns = 0;
 }
 
 void bongo_cat_window_set_visible(BongoCatApp *app, bool visible) {
     if (!app || !app->window) return;
+    if (app->config.window.visible != visible) {
+        bongo_cat_app_cancel_hover(app);
+        app->hover_hidden = app->hover_inside = false;
+    }
     app->config.window.visible = visible;
     if (!visible) {
         bongo_cat_platform_set_visible(&app->platform, false);
@@ -61,10 +88,9 @@ void bongo_cat_window_set_visible(BongoCatApp *app, bool visible) {
     if (SDL_GetWindowFlags(app->window) & SDL_WINDOW_MINIMIZED)
         SDL_RestoreWindow(app->window);
     app->window_minimized = false;
-    app->hover_hidden = false;
     bongo_cat_app_reset_pointer_tracking(app);
-    bongo_cat_platform_set_opacity(&app->platform,
-        app->config.window.opacity_percent / 100.0f);
+    if (!app->hover_fading && !app->hover_hidden)
+        bongo_cat_platform_set_opacity(&app->platform, app->config.window.opacity_percent / 100.0f);
     if (app->config.window.keep_in_screen) bongo_cat_window_clamp_to_display(app);
     else bongo_cat_window_recover_to_display(app);
     bongo_cat_platform_set_visible(&app->platform, true);
@@ -92,14 +118,16 @@ void bongo_cat_window_schedule_pointer_hit(BongoCatApp *app) {
 }
 
 void bongo_cat_window_schedule_hit_check(BongoCatApp *app) {
-    if (!app || app->pointer_hit_dirty || !app->pointer_known) return;
+    if (!app) return;
+    app->hover_frame_ready = true;
+    if (app->pointer_hit_dirty || !app->pointer_known) return;
     app->pointer_hit_dirty = true;
     app->pointer_hit_deadline_ns = SDL_GetTicksNS() + 100000000ull;
 }
 
 void bongo_cat_window_sync_click_through(BongoCatApp *app) {
     if (!app || !app->window) return;
-    bool forced = app->config.window.pass_through || app->hover_hidden;
+    bool forced = bongo_cat_window_forced_click_through(app);
     if (!forced && !bongo_cat_platform_dynamic_hit_supported()) {
         app->pointer_transparent = false;
         app->pointer_hit_dirty = false;
@@ -125,7 +153,11 @@ void bongo_cat_window_sync_click_through(BongoCatApp *app) {
     app->click_through_applied = pointer_transparent;
     app->click_through_forced_applied = forced;
     app->click_through_valid = true;
-    if (forced_changed) app->dirty = true;
+    if (forced_changed) {
+        app->hover_frame_ready = false;
+        app->pointer_transparent = false;
+        app->dirty = true;
+    }
 }
 
 void bongo_cat_window_apply_pending_resize(BongoCatApp *app) {

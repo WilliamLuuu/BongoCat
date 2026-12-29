@@ -24,6 +24,11 @@ static uint64_t preferences_hash(const BongoCatConfig *config) {
     HASH_FIELD(config->window.hide_on_hover);
     HASH_FIELD(config->window.keep_in_screen);
     HASH_FIELD(config->window.hide_delay_seconds);
+    HASH_FIELD(config->window.hover_mode);
+    HASH_FIELD(config->window.hover_position);
+    HASH_FIELD(config->window.hover_transparency_percent);
+    HASH_FIELD(config->window.hover_flip);
+    HASH_FIELD(config->window.hover_auto_return);
     HASH_FIELD(config->app);
     HASH_FIELD(config->shortcuts);
     HASH_FIELD(config->behavior_shortcut_count);

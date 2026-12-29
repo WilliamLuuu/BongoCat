@@ -15,6 +15,17 @@ typedef struct BongoCatOverlay BongoCatOverlay;
 typedef struct BongoCatPreferences BongoCatPreferences;
 typedef struct BongoCatI18n BongoCatI18n;
 
+typedef struct BongoCatHover {
+    BongoCatHoverMode mode;
+    BongoCatHoverPosition position;
+    int home_x, home_y;
+    uint32_t display;
+    bool moved, flipped, auto_return;
+    bool hit, pending;
+    float fade_from, fade_to;
+    uint64_t fade_start_ns;
+} BongoCatHover;
+
 typedef struct BongoCatApp {
     BongoCatConfig config;
     BongoCatInputState input;
@@ -55,6 +66,7 @@ typedef struct BongoCatApp {
     bool smoke_remove_imported;
     bool smoke_shortcuts;
     bool smoke_menu;
+    bool smoke_hover;
     bool smoke_input_audit;
     bool smoke_ignore_global_input;
     bool smoke_pass_through;
@@ -86,6 +98,9 @@ typedef struct BongoCatApp {
     BongoCatMverPointerState mver_pointer;
     bool hover_inside;
     bool hover_hidden;
+    BongoCatHover hover;
+    bool hover_fading;
+    bool hover_frame_ready;
     bool pointer_known;
     bool pointer_hit_dirty;
     bool pointer_transparent;

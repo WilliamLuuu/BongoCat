@@ -24,7 +24,19 @@
           "opacity": "Opacidade",
           "autoReleaseDelay": "Atraso de Liberação Automática",
           "hideOnHover": "Ocultar ao Passar o Mouse",
+          "hoverFade": "Esmaecer ao passar o mouse",
+          "hoverMove": "Mover ao passar o mouse",
+          "hoverPassLocked": "Fica ativado enquanto “Mover ao passar o mouse” estiver em uso.",
+          "hoverTransparency": "Transparência",
+          "hoverFlip": "Espelhar na horizontal ao mover",
+          "hoverAutoReturn": "Voltar ao afastar o mouse",
+          "hoverPosition": "Direção",
           "maxFPS": "Taxa Máxima de Quadros"
+        },
+        "options": {
+          "hoverLeftRight": "Esq. / dir.",
+          "hoverUpDown": "Cima / baixo",
+          "hoverDiagonal": "Diagonal"
         },
         "hints": {
           "passThrough": "Quando ativado, a janela não afetará operações em outros aplicativos.",
