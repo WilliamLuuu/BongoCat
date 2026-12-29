@@ -10,9 +10,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-static void scan_models(BongoCatApp *app) {
-    bongo_cat_app_rescan_models(app);
-}
 static bool load_selected_model(BongoCatApp *app, BongoCatError *error) {
     const char *candidates[] = {app->config.current_model, "standard", "keyboard", "gamepad"};
     for (size_t i = 0; i < 4; ++i) {
@@ -83,7 +80,7 @@ static bool initialize(BongoCatApp *app, int argc, char **argv, BongoCatError *e
     optional = (BongoCatError){0}; app->audio = bongo_cat_audio_create(&optional);
     if (!app->audio) SDL_LogWarn(SDL_LOG_CATEGORY_AUDIO, "%s", optional.message);
     else bongo_cat_audio_set_enabled(app->audio, true);
-    scan_models(app);
+    bongo_cat_app_rescan_models(app);
     if (!load_selected_model(app, error)) return false;
     bongo_cat_startup_stage(app, "model-ready");
     if (app->smoke_import_path[0]) {
@@ -115,6 +112,7 @@ static bool initialize(BongoCatApp *app, int argc, char **argv, BongoCatError *e
         bongo_cat_error_set(&shortcut_error, BONGO_CAT_ERROR_PLATFORM, "Shortcut action self-test failed");
         bongo_cat_startup_ci_failure(app, &shortcut_error);
     }
+    if (app->smoke_hover) bongo_cat_window_hover_self_test(app);
     if (app->smoke_menu) {
         bool menu = bongo_cat_window_menu_self_test(app);
         bool geometry = bongo_cat_window_geometry_self_test(app);
@@ -200,12 +198,14 @@ static void render(BongoCatApp *app) {
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
     glClear(GL_COLOR_BUFFER_BIT);
-    bongo_cat_overlay_draw_background(app->overlay, app->config.model.mirror);
-    bongo_cat_live2d_set_mirror(app->live2d, app->config.model.mirror);
+    bool mirror = bongo_cat_app_mirror(app);
+    bongo_cat_overlay_draw_background(app->overlay, mirror);
+    bongo_cat_live2d_set_mirror(app->live2d, mirror);
     bongo_cat_live2d_draw(app->live2d); if (!app->model_mouse_parameters) bongo_cat_overlay_draw_pointer_before_keys(app->overlay);
     if (app->config.model.mouse_centered && app->pointer_known && !app->model_pointer_anchor_ready) bongo_cat_app_apply_mouse_position(app, app->pointer_x, app->pointer_y, 0.0f);
-    bongo_cat_overlay_draw_keys(app->overlay, app->config.model.mirror);
-    bongo_cat_overlay_draw_effect(app->overlay, app->config.model.mirror); if (!app->model_mouse_parameters) bongo_cat_overlay_draw_pointer_after_keys(app->overlay);
+    bongo_cat_overlay_draw_keys(app->overlay, mirror);
+    bongo_cat_overlay_draw_effect(app->overlay, mirror);
+    if (!app->model_mouse_parameters) bongo_cat_overlay_draw_pointer_after_keys(app->overlay);
     bongo_cat_frame_capture_pending(app, width, height);
     bongo_cat_frame_audit(app, width, height);
     bongo_cat_window_capture_pointer_hit(app);
@@ -248,8 +248,8 @@ static void loop(BongoCatApp *app) {
         bongo_cat_window_update_display_recovery(app, now);
         bongo_cat_runtime_flow_update(app, now);
         bongo_cat_window_apply_pending_resize(app);
-        bongo_cat_app_update_hover(app, now);
         bongo_cat_app_drain_input(app, true);
+        bongo_cat_app_update_hover(app, now);
         if (bongo_cat_model_frame_due(app, now)) update_model(app, now);
         else if (!app->config.window.visible || app->window_minimized) { app->last_frame_ns = now; bongo_cat_memory_policy_idle(); }
         if (app->config.window.visible && !app->window_minimized && app->dirty) render(app);

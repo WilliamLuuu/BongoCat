@@ -6,6 +6,9 @@
 
 #define PREFERENCES_FORMAT "bongo-cat/preferences"
 
+static const char *const hover_modes[] = {"off", "fade", "move"};
+static const char *const hover_positions[] = {"leftRight", "upDown", "diagonal"};
+
 static bool get_bool(yyjson_val *obj, const char *key, bool fallback) {
     yyjson_val *value = yyjson_obj_get(obj, key);
     return yyjson_is_bool(value) ? yyjson_get_bool(value) : fallback;
@@ -53,6 +56,19 @@ static void read_window(yyjson_val *obj, BongoCatWindowOptions *value) {
     value->hide_on_hover = get_bool(obj, "hideOnHover", value->hide_on_hover);
     value->keep_in_screen = get_bool(obj, "keepInScreen", value->keep_in_screen);
     value->hide_delay_seconds = get_float(obj, "hideOnHoverDelay", value->hide_delay_seconds);
+    yyjson_val *mode = yyjson_obj_get(obj, "hoverMode");
+    value->hover_mode = BONGO_CAT_HOVER_OFF;
+    for (int i = 0; i <= BONGO_CAT_HOVER_MOVE; ++i)
+        if (yyjson_equals_str(mode, hover_modes[i])) value->hover_mode = (BongoCatHoverMode)i;
+    yyjson_val *position = yyjson_obj_get(obj, "hoverPosition");
+    value->hover_position = BONGO_CAT_HOVER_LEFT_RIGHT;
+    for (int i = 0; i <= BONGO_CAT_HOVER_DIAGONAL; ++i)
+        if (yyjson_equals_str(position, hover_positions[i]))
+            value->hover_position = (BongoCatHoverPosition)i;
+    value->hover_transparency_percent = get_float(obj, "hoverTransparencyPercent",
+        value->hover_transparency_percent);
+    value->hover_flip = get_bool(obj, "hoverFlip", value->hover_flip);
+    value->hover_auto_return = get_bool(obj, "hoverAutoReturn", value->hover_auto_return);
 }
 static void read_app(yyjson_val *obj, BongoCatAppOptions *value) {
     if (!yyjson_is_obj(obj)) return;
@@ -124,6 +140,13 @@ static void write_window(yyjson_mut_doc *doc, yyjson_mut_val *obj,
     yyjson_mut_obj_add_bool(doc, obj, "hideOnHover", v->hide_on_hover);
     yyjson_mut_obj_add_bool(doc, obj, "keepInScreen", v->keep_in_screen);
     yyjson_mut_obj_add_real(doc, obj, "hideOnHoverDelay", v->hide_delay_seconds);
+    yyjson_mut_obj_add_strcpy(doc, obj, "hoverMode",
+        hover_modes[(unsigned)v->hover_mode <= BONGO_CAT_HOVER_MOVE ? v->hover_mode : 0]);
+    yyjson_mut_obj_add_strcpy(doc, obj, "hoverPosition",
+        hover_positions[(unsigned)v->hover_position <= BONGO_CAT_HOVER_DIAGONAL ? v->hover_position : 0]);
+    yyjson_mut_obj_add_real(doc, obj, "hoverTransparencyPercent", v->hover_transparency_percent);
+    yyjson_mut_obj_add_bool(doc, obj, "hoverFlip", v->hover_flip);
+    yyjson_mut_obj_add_bool(doc, obj, "hoverAutoReturn", v->hover_auto_return);
 }
 static void write_app(yyjson_mut_doc *doc, yyjson_mut_val *obj,
     const BongoCatAppOptions *v) {

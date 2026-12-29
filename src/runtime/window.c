@@ -154,7 +154,7 @@ static void context_menu(BongoCatApp *app) {
         app->models.count, current_model, motion_count, expression_count,
         current_expression,
         app->config.window.scale_percent, app->config.window.opacity_percent,
-        app->config.window.pass_through, app->config.window.always_on_top,
+        bongo_cat_window_pass_through(&app->config.window), app->config.window.always_on_top,
         dark_theme,
         bongo_cat_window_menu_preview, bongo_cat_window_menu_preview_tick,
         bongo_cat_window_menu_restore, &preview};
@@ -171,9 +171,7 @@ void bongo_cat_window_menu_action(BongoCatApp *app, BongoCatMenuAction action) {
     else if (action == BONGO_CAT_MENU_HIDE)
         bongo_cat_window_set_visible(app, false);
     else if (action == BONGO_CAT_MENU_PASS_THROUGH) {
-        app->config.window.pass_through = !app->config.window.pass_through;
-        bongo_cat_window_mark_hit_dirty(app);
-        bongo_cat_window_sync_click_through(app);
+        bongo_cat_window_toggle_pass_through(app);
     } else if (action == BONGO_CAT_MENU_ALWAYS_ON_TOP) {
         app->config.window.always_on_top = !app->config.window.always_on_top;
         bongo_cat_platform_set_always_on_top(&app->platform, app->config.window.always_on_top);
@@ -186,8 +184,8 @@ void bongo_cat_window_menu_action(BongoCatApp *app, BongoCatMenuAction action) {
     } else if (action >= BONGO_CAT_MENU_OPACITY_10 && action <= BONGO_CAT_MENU_OPACITY_100) {
         bongo_cat_window_cancel_wheel_animation(app);
         app->config.window.opacity_percent = (float)(10 * (action-BONGO_CAT_MENU_OPACITY_10+1));
-        bongo_cat_platform_set_opacity(&app->platform,
-            app->config.window.opacity_percent / 100.0f);
+        if (!app->hover_hidden && !app->hover_fading)
+            bongo_cat_platform_set_opacity(&app->platform, app->config.window.opacity_percent / 100.0f);
     } else if (bongo_cat_window_behavior_action(app, action)) {
         bongo_cat_app_render_now(app);
     } else if (action >= BONGO_CAT_MENU_MODEL_FIRST &&
@@ -259,8 +257,9 @@ bool bongo_cat_window_event(BongoCatApp *app, const SDL_Event *event) {
         app->resize_pending = true;
         bongo_cat_window_mark_hit_dirty(app);
     } else if (event->type == SDL_EVENT_WINDOW_MOVED) {
-        app->config.window.x = event->window.data1;
-        app->config.window.y = event->window.data2;
+        /* A queued move may outlive a temporary hover position. */
+        if (app->hover.moved) return true;
+        SDL_GetWindowPosition(app->window, &app->config.window.x, &app->config.window.y);
         app->pointer_known = false;
         if (!app->window_drag_active) bongo_cat_window_clamp_to_display(app);
         bongo_cat_window_mark_hit_dirty(app);

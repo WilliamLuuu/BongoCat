@@ -35,6 +35,7 @@ struct BongoCatMverPointerOverlay {
     bool enabled;
     bool mouse;
     bool left_handed;
+    bool mirror;
     bool left_down;
     bool right_down;
     bool side_down;

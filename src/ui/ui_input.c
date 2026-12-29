@@ -93,11 +93,9 @@ bool bongo_cat_ui_event(BongoCatUIBackend *ui, const SDL_Event *event) {
                 now - ui->last_left_click_ns <= DOUBLE_CLICK_NS &&
                 dx <= DOUBLE_CLICK_RADIUS && dy <= DOUBLE_CLICK_RADIUS);
             if (ui->double_click_down) ui->last_left_click_ns = 0;
-            else {
-                ui->last_left_click_ns = now;
-                ui->last_left_click_x = x;
-                ui->last_left_click_y = y;
-            }
+            else ui->last_left_click_ns = now;
+            ui->last_left_click_x = x;
+            ui->last_left_click_y = y;
             if (ui->double_click_down)
                 nk_input_button(context, NK_BUTTON_DOUBLE, x, y, nk_true);
         } else if (button == NK_BUTTON_LEFT && ui->double_click_down) {

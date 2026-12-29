@@ -53,6 +53,7 @@ bool bongo_cat_window_apply_geometry(BongoCatApp *app, int x, int y,
 
 bool bongo_cat_window_set_scale(BongoCatApp *app, float scale) {
     if (!app || !app->window) return false;
+    if (app->hover.moved) bongo_cat_app_cancel_hover(app);
     int x, y, width, height;
     if (!SDL_GetWindowPosition(app->window, &x, &y) ||
         !SDL_GetWindowSize(app->window, &width, &height)) return false;

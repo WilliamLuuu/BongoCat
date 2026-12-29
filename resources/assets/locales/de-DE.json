@@ -24,7 +24,19 @@
           "opacity": "Deckkraft",
           "autoReleaseDelay": "Verzögerung der automatischen Freigabe",
           "hideOnHover": "Beim Darüberfahren ausblenden",
+          "hoverFade": "Bei Mausberührung ausblenden",
+          "hoverMove": "Bei Mausberührung ausweichen",
+          "hoverPassLocked": "Beim Ausweichen bleibt der Mausklick-Durchgriff aktiv.",
+          "hoverTransparency": "Transparenz",
+          "hoverFlip": "Beim Ausweichen horizontal spiegeln",
+          "hoverAutoReturn": "Zurück, wenn der Mauszeiger weg ist",
+          "hoverPosition": "Richtung",
           "maxFPS": "Maximale Bildrate"
+        },
+        "options": {
+          "hoverLeftRight": "Links / rechts",
+          "hoverUpDown": "Oben / unten",
+          "hoverDiagonal": "Diagonal"
         },
         "hints": {
           "passThrough": "Wenn aktiviert, gehen Klicks durch das Fenster hindurch, ohne es zu beeinflussen.",

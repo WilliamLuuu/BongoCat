@@ -19,17 +19,60 @@ static void section_gap(struct nk_context *context, float pixels) {
     context->current->layout->at_y += pixels;
 }
 
+static void hover_settings(BongoCatApp *app, struct nk_context *context) {
+    BongoCatWindowOptions *window = &app->config.window;
+    bool locked = window->hover_mode == BONGO_CAT_HOVER_MOVE;
+    bool pass = bongo_cat_window_pass_through(window);
+    if (locked) nk_widget_disable_begin(context);
+    if (bongo_cat_pref_toggle(context, "pass-through", tr(app,
+        "composables.useAppMenu.labels.passThrough", "Pass Through"),
+        locked ? tr(app, "pages.preference.cat.labels.hoverPassLocked",
+            "Locked on while Move on Hover is enabled.") : "", &pass))
+        bongo_cat_window_toggle_pass_through(app);
+    if (locked) nk_widget_disable_end(context);
+
+    bool fade = window->hover_mode == BONGO_CAT_HOVER_FADE;
+    if (bongo_cat_pref_toggle(context, "hover-fade", tr(app,
+        "pages.preference.cat.labels.hoverFade", "Fade on Hover"), "", &fade))
+        window->hover_mode = fade ? BONGO_CAT_HOVER_FADE : BONGO_CAT_HOVER_OFF;
+    bool move = window->hover_mode == BONGO_CAT_HOVER_MOVE;
+    if (bongo_cat_pref_toggle(context, "hover-move", tr(app,
+        "pages.preference.cat.labels.hoverMove", "Move on Hover"), "", &move))
+        window->hover_mode = move ? BONGO_CAT_HOVER_MOVE : BONGO_CAT_HOVER_OFF;
+    if (locked != move) {
+        bongo_cat_app_cancel_hover(app);
+        bongo_cat_window_mark_hit_dirty(app);
+        bongo_cat_window_sync_click_through(app);
+        bongo_cat_preferences_invalidate(app->preferences);
+    }
+    if (window->hover_mode == BONGO_CAT_HOVER_FADE) {
+        bongo_cat_pref_slider(context, "hover-transparency", tr(app,
+            "pages.preference.cat.labels.hoverTransparency", "Hover Transparency"), "",
+            0.0f, &window->hover_transparency_percent, 100.0f, 1.0f,
+            BONGO_CAT_DEFAULT_HOVER_TRANSPARENCY_PERCENT);
+    } else if (move) {
+        const char *positions[] = {
+            tr(app, "pages.preference.cat.options.hoverLeftRight", "Left / Right"),
+            tr(app, "pages.preference.cat.options.hoverUpDown", "Up / Down"),
+            tr(app, "pages.preference.cat.options.hoverDiagonal", "Diagonal")};
+        window->hover_position = (BongoCatHoverPosition)bongo_cat_pref_combo(context,
+            "hover-position", tr(app, "pages.preference.cat.labels.hoverPosition",
+            "Move Direction"), "", positions, 3, window->hover_position);
+        bongo_cat_pref_toggle(context, "hover-flip", tr(app,
+            "pages.preference.cat.labels.hoverFlip", "Flip Horizontally When Moved"),
+            "", &window->hover_flip);
+        bongo_cat_pref_toggle(context, "hover-auto-return", tr(app,
+            "pages.preference.cat.labels.hoverAutoReturn", "Return When Pointer Leaves"),
+            "", &window->hover_auto_return);
+    }
+}
+
 void bongo_cat_preferences_page_cat(BongoCatApp *app, struct nk_context *context) {
     BongoCatModelOptions *model = &app->config.model;
     BongoCatWindowOptions *window = &app->config.window;
     bongo_cat_pref_section(context, tr(app, "pages.preference.cat.labels.windowSettings",
         "Window Settings"));
-    if (bongo_cat_pref_toggle(context, "pass-through", tr(app,
-        "composables.useAppMenu.labels.passThrough", "Pass Through"), "",
-        &window->pass_through)) {
-        bongo_cat_window_mark_hit_dirty(app);
-        bongo_cat_window_sync_click_through(app);
-    }
+    hover_settings(app, context);
     if (bongo_cat_pref_toggle(context, "always-top", tr(app,
         "composables.useAppMenu.labels.alwaysOnTop", "Always on Top"), "",
         &window->always_on_top)) {
@@ -60,7 +103,7 @@ void bongo_cat_preferences_page_cat(BongoCatApp *app, struct nk_context *context
         10.0f, &window->opacity_percent, 100.0f, 1.0f,
         BONGO_CAT_DEFAULT_WINDOW_OPACITY_PERCENT);
     if (old_opacity != window->opacity_percent) bongo_cat_window_cancel_wheel_animation(app);
-    if (old_opacity != window->opacity_percent && !app->hover_hidden)
+    if (old_opacity != window->opacity_percent && !app->hover_hidden && !app->hover_fading)
         bongo_cat_platform_set_opacity(&app->platform,
             window->opacity_percent / 100.0f);
 
@@ -71,6 +114,7 @@ void bongo_cat_preferences_page_cat(BongoCatApp *app, struct nk_context *context
         "pages.preference.cat.labels.mirrorMode", "Mirror Mode"), "",
         &model->mirror)) {
         app->model_pointer_anchor_ready = false;
+        bongo_cat_window_mark_hit_dirty(app);
         app->dirty = true;
     }
     if (bongo_cat_pref_toggle(context, "mouse-mirror", tr(app,

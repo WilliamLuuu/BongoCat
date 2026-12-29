@@ -24,7 +24,19 @@
           "opacity": "Opacidad",
           "autoReleaseDelay": "Retardo de liberación automática",
           "hideOnHover": "Ocultar al pasar el ratón",
+          "hoverFade": "Atenuar al pasar el cursor",
+          "hoverMove": "Mover al pasar el cursor",
+          "hoverPassLocked": "Permanece activado mientras se mueve al pasar el cursor.",
+          "hoverTransparency": "Transparencia",
+          "hoverFlip": "Voltear horizontalmente al mover",
+          "hoverAutoReturn": "Volver al retirar el cursor",
+          "hoverPosition": "Dirección",
           "maxFPS": "Frecuencia máxima de fotogramas"
+        },
+        "options": {
+          "hoverLeftRight": "Izq. / der.",
+          "hoverUpDown": "Arriba / abajo",
+          "hoverDiagonal": "Diagonal"
         },
         "hints": {
           "passThrough": "Al activarlo, los clics atraviesan la ventana sin afectarla.",

@@ -24,7 +24,19 @@
           "opacity": "Opacité",
           "autoReleaseDelay": "Délai de relâchement automatique",
           "hideOnHover": "Masquer au survol",
+          "hoverFade": "Estomper au survol",
+          "hoverMove": "Déplacer au survol",
+          "hoverPassLocked": "Reste activé tant que le déplacement au survol est actif.",
+          "hoverTransparency": "Transparence",
+          "hoverFlip": "Effet miroir lors du déplacement",
+          "hoverAutoReturn": "Revenir au départ du pointeur",
+          "hoverPosition": "Direction",
           "maxFPS": "Fréquence d'images maximale"
+        },
+        "options": {
+          "hoverLeftRight": "Gauche / droite",
+          "hoverUpDown": "Haut / bas",
+          "hoverDiagonal": "Diagonale"
         },
         "hints": {
           "passThrough": "Lorsque cette option est activée, les clics traversent la fenêtre sans l'affecter.",

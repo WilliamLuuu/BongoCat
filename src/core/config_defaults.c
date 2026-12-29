@@ -64,6 +64,12 @@ void bongo_cat_config_defaults(BongoCatConfig *config) {
     config->window.visible = true;
     config->window.always_on_top = true;
     config->window.keep_in_screen = false;
+    config->window.hover_flip = true;
+    config->window.hover_auto_return = true;
+    config->window.hover_mode = BONGO_CAT_HOVER_OFF;
+    config->window.hover_position = BONGO_CAT_HOVER_LEFT_RIGHT;
+    config->window.hover_transparency_percent =
+        BONGO_CAT_DEFAULT_HOVER_TRANSPARENCY_PERCENT;
     config->window.scale_percent = BONGO_CAT_DEFAULT_WINDOW_SCALE_PERCENT;
     config->window.opacity_percent =
         BONGO_CAT_DEFAULT_WINDOW_OPACITY_PERCENT;
@@ -84,6 +90,12 @@ void bongo_cat_config_validate(BongoCatConfig *config) {
     config->window.scale_percent = clampf(config->window.scale_percent, 10.0f, 500.0f);
     config->window.opacity_percent = clampf(config->window.opacity_percent, 10.0f, 100.0f);
     config->window.hide_delay_seconds = clampf(config->window.hide_delay_seconds, 0.0f, 60.0f);
+    if ((unsigned)config->window.hover_mode > BONGO_CAT_HOVER_MOVE)
+        config->window.hover_mode = BONGO_CAT_HOVER_OFF;
+    if ((unsigned)config->window.hover_position > BONGO_CAT_HOVER_DIAGONAL)
+        config->window.hover_position = BONGO_CAT_HOVER_LEFT_RIGHT;
+    config->window.hover_transparency_percent = clampf(
+        config->window.hover_transparency_percent, 0.0f, 100.0f);
     if (config->window.width < 64) config->window.width = 64;
     if (config->window.height < 64) config->window.height = 64;
     if (config->window.width > 8192) config->window.width = 8192;

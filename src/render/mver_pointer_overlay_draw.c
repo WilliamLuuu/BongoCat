@@ -8,8 +8,13 @@ typedef struct PointerVertex {
     float r, g, b, a;
 } PointerVertex;
 
+void bongo_cat_mver_pointer_overlay_set_mirror(BongoCatMverPointerOverlay *value, bool mirror) {
+    if (value) value->mirror = mirror;
+}
+
 static PointerVertex vertex(const BongoCatMverPointerOverlay *value,
     float x, float y, float u, float v, float r, float g, float b, float a) {
+    if (value->mirror) x = value->reference_width - x;
     return (PointerVertex){2.0f * x / value->reference_width - 1.0f,
         1.0f - 2.0f * y / value->reference_height, u, v, r, g, b, a};
 }

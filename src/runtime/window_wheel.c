@@ -142,7 +142,7 @@ void bongo_cat_window_update_wheel_animation(BongoCatApp *app, uint64_t now) {
         SDL_fabsf(scale - app->config.window.scale_percent) > 0.001f;
     if (SDL_fabsf(opacity - app->config.window.opacity_percent) > 0.001f) {
         app->config.window.opacity_percent = opacity;
-        if (!app->hover_hidden) bongo_cat_platform_set_opacity(
+        if (!app->hover_hidden && !app->hover_fading) bongo_cat_platform_set_opacity(
             &app->platform, opacity / 100.0f);
     }
     apply_scale(app, scale);

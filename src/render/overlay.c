@@ -21,8 +21,7 @@ struct BongoCatOverlay {
     GLint image_location;
     GLint erase_left_location;
     GLint erase_right_location;
-    GLuint vao;
-    GLuint vbo;
+    GLuint vao, vbo;
     GLuint background;
     GLuint composite;
     bool composed_cover;
@@ -257,6 +256,7 @@ static void draw(BongoCatOverlay *value, GLuint texture, bool mirror, bool blend
 
 void bongo_cat_overlay_draw_background(BongoCatOverlay *value, bool mirror) {
     if (value) {
+        bongo_cat_mver_pointer_overlay_set_mirror(value->mver_pointer, mirror);
 #ifndef BONGO_CAT_HAS_CUBISM
         if (value->composite_dirty) {
             value->composite_dirty = false;

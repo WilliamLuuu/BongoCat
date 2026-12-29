@@ -178,7 +178,8 @@ static bool fit_to_display(BongoCatApp *app, SDL_DisplayID display,
 
 void bongo_cat_window_clamp_to_display(BongoCatApp *app) {
     SDL_Rect rect;
-    if (!app || !app->config.window.keep_in_screen || !window_rect(app, &rect)) return;
+    if (!app || app->hover.moved || !app->config.window.keep_in_screen ||
+        !window_rect(app, &rect)) return;
     if (available_displays_cover(app, &rect)) return;
     fit_to_display(app, target_display(app, &rect), &rect);
 }
@@ -216,6 +217,8 @@ void bongo_cat_window_display_event(BongoCatApp *app, const SDL_Event *event) {
     if (!app || !event) return;
     if (event->type < SDL_EVENT_DISPLAY_FIRST ||
         event->type > SDL_EVENT_DISPLAY_LAST) return;
+    if (app->hover.moved && event->display.displayID == app->hover.display)
+        bongo_cat_app_cancel_hover(app);
     if (app->window_drag_active && app->config.window.keep_in_screen)
         bongo_cat_window_drag_bounds_refresh(app);
     bongo_cat_app_reset_pointer_tracking(app);

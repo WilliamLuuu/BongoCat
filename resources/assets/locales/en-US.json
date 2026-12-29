@@ -24,7 +24,19 @@
           "opacity": "Opacity",
           "autoReleaseDelay": "Auto Release Delay",
           "hideOnHover": "Hide on Hover",
+          "hoverFade": "Fade on Hover",
+          "hoverMove": "Move on Hover",
+          "hoverPassLocked": "Locked on while Move on Hover is enabled.",
+          "hoverTransparency": "Hover Transparency",
+          "hoverFlip": "Flip Horizontally When Moved",
+          "hoverAutoReturn": "Return When Pointer Leaves",
+          "hoverPosition": "Move Direction",
           "maxFPS": "Max Frame Rate"
+        },
+        "options": {
+          "hoverLeftRight": "Left / Right",
+          "hoverUpDown": "Up / Down",
+          "hoverDiagonal": "Diagonal"
         },
         "hints": {
           "passThrough": "When enabled, clicks pass through the window without affecting it.",
